@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣寵物登記統計 — 宋承祐</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf7f2;
+    --warm-white: #f5f0e8;
+    --sand: #e8dece;
+    --taupe: #c9b99a;
+    --brown: #8b6f47;
+    --deep-brown: #4a3728;
+    --accent-teal: #2d7d6f;
+    --accent-teal-light: #4a9e8e;
+    --accent-amber: #c17a3a;
+    --accent-amber-light: #e09555;
+    --accent-rose: #b85c6e;
+    --text-primary: #2a1f14;
+    --text-secondary: #6b5040;
+    --text-muted: #9b8070;
+    --border: #ddd3c3;
+    --shadow: rgba(74, 55, 40, 0.08);
+    --shadow-md: rgba(74, 55, 40, 0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Instrument Sans', 'Noto Serif TC', sans-serif;
+    background: var(--cream);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(250, 247, 242, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s ease;
+  }
+  nav.scrolled { padding: 0.8rem 4rem; }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--deep-brown);
+    letter-spacing: 0.02em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent-teal); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .hero-bg-circle-1 {
+    width: 600px; height: 600px;
+    background: var(--accent-teal);
+    top: -100px; right: -100px;
+  }
+  .hero-bg-circle-2 {
+    width: 400px; height: 400px;
+    background: var(--accent-amber);
+    bottom: 0; left: 100px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-teal);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.7s ease forwards 0.2s;
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 1.05;
+    color: var(--deep-brown);
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 0.8s ease forwards 0.4s;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent-teal);
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 52ch;
+    line-height: 1.75;
+    margin-bottom: 3rem;
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.7s ease forwards 0.6s;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 3rem;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.7s ease forwards 0.8s;
+  }
+
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .hero-stat-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem;
+    color: var(--deep-brown);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: fadeIn 1s ease forwards 1.5s;
+    opacity: 0;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--taupe), transparent);
+    animation: scrollDrop 1.5s ease-in-out infinite 2s;
+  }
+
+  .hero-author-tag {
+    position: absolute;
+    top: 6rem;
+    right: 4rem;
+    writing-mode: vertical-rl;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    font-weight: 500;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.2s;
+  }
+
+  /* ── SECTION COMMON ── */
+  section {
+    padding: 7rem 4rem;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+  .section-number {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-teal);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    color: var(--deep-brown);
+    line-height: 1.1;
+  }
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── BIG NUMBERS ── */
+  .big-numbers {
+    background: var(--warm-white);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+
+  .number-card {
+    padding: 3.5rem 2.5rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s ease;
+  }
+  .number-card:last-child { border-right: none; }
+  .number-card:hover { background: var(--cream); }
+
+  .number-card::before {
+    content: attr(data-icon);
+    position: absolute;
+    right: 1.5rem;
+    top: 1.5rem;
+    font-size: 3.5rem;
+    opacity: 0.06;
+    line-height: 1;
+  }
+
+  .number-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--deep-brown);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .number-value span {
+    font-size: 0.45em;
+    font-family: 'Instrument Sans', sans-serif;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 0.3rem;
+  }
+  .number-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .number-desc {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .number-badge {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.2rem 0.7rem;
+    background: var(--accent-teal);
+    color: white;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border-radius: 2px;
+  }
+  .number-badge.amber { background: var(--accent-amber); }
+  .number-badge.rose { background: var(--accent-rose); }
+
+  /* ── TREND CHART ── */
+  .chart-container {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3rem;
+    box-shadow: 0 2px 20px var(--shadow);
+  }
+
+  .chart-controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .chart-btn {
+    padding: 0.45rem 1.2rem;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-family: 'Instrument Sans', sans-serif;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .chart-btn:hover { border-color: var(--accent-teal); color: var(--accent-teal); }
+  .chart-btn.active { background: var(--accent-teal); border-color: var(--accent-teal); color: white; }
+
+  .chart-canvas-wrap {
+    position: relative;
+    height: 340px;
+  }
+
+  canvas { width: 100% !important; }
+
+  .chart-legend {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── COUNTY MAP ── */
+  .county-section { background: var(--cream); }
+
+  .county-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .county-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: white;
+    max-height: 580px;
+    overflow-y: auto;
+  }
+
+  .county-item {
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    gap: 1rem;
+  }
+  .county-item:last-child { border-bottom: none; }
+  .county-item:hover { background: var(--warm-white); }
+  .county-item.selected { background: var(--deep-brown); color: white; }
+  .county-item.selected .county-item-name { color: white; }
+  .county-item.selected .county-item-bar-fill { background: rgba(255,255,255,0.4); }
+
+  .county-item-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    min-width: 4rem;
+  }
+  .county-item-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .county-item-bar-fill {
+    height: 100%;
+    background: var(--accent-teal);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .county-item-num {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    min-width: 5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .county-detail {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2.5rem;
+    box-shadow: 0 2px 20px var(--shadow);
+    position: sticky;
+    top: 100px;
+  }
+
+  .county-detail-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem;
+    color: var(--deep-brown);
+    margin-bottom: 0.25rem;
+  }
+  .county-detail-year {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .county-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .county-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .county-metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .county-metric-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .county-metric-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--deep-brown);
+  }
+  .county-metric-track {
+    height: 6px;
+    background: var(--sand);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .county-metric-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .fill-dog { background: linear-gradient(90deg, var(--accent-teal), var(--accent-teal-light)); }
+  .fill-cat { background: linear-gradient(90deg, var(--accent-amber), var(--accent-amber-light)); }
+  .fill-ratio { background: linear-gradient(90deg, var(--accent-rose), #d97090); }
+
+  .county-ratio-label {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--warm-white);
+    border-radius: 3px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ── STRAY DOGS ── */
+  .stray-section { background: var(--warm-white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .stray-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .stray-chart-wrap {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2.5rem;
+    box-shadow: 0 2px 20px var(--shadow);
+  }
+  .stray-chart-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .stray-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .stray-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .stray-bar-year {
+    width: 2.5rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .stray-bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--sand);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .stray-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-rose), #d97090);
+    border-radius: 2px;
+    transition: width 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 0.75rem;
+  }
+  .stray-bar-label {
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stray-insight {
+    padding: 2rem;
+  }
+  .stray-insight-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--deep-brown);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+  .stray-insight-body {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+  .stray-callout {
+    padding: 1.25rem 1.5rem;
+    border-left: 3px solid var(--accent-rose);
+    background: white;
+    border-radius: 0 3px 3px 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* ── COMPARISON ── */
+  .comparison-section { background: var(--cream); }
+
+  .year-selector {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+  .year-selector label {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .year-select {
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .year-select:focus { border-color: var(--accent-teal); }
+
+  .comparison-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .comp-metric-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+
+  .comp-bars-wrap {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+
+  .comp-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .comp-row:last-child { margin-bottom: 0; }
+  .comp-year-label {
+    width: 3rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .comp-bar-track {
+    flex: 1;
+    height: 24px;
+    background: var(--sand);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .comp-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    padding-left: 0.6rem;
+    transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    min-width: 2px;
+  }
+  .comp-bar-text {
+    font-size: 0.72rem;
+    color: white;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-dog { background: linear-gradient(90deg, var(--accent-teal), var(--accent-teal-light)); }
+  .bar-cat { background: linear-gradient(90deg, var(--accent-amber), var(--accent-amber-light)); }
+
+  /* ── INSIGHTS ── */
+  .insights-section { background: var(--deep-brown); color: white; }
+
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 0;
+  }
+
+  .insight-card {
+    padding: 2.5rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    transition: background 0.3s, transform 0.3s;
+    cursor: default;
+  }
+  .insight-card:hover {
+    background: rgba(255,255,255,0.09);
+    transform: translateY(-3px);
+  }
+  .insight-icon {
+    font-size: 2rem;
+    margin-bottom: 1.25rem;
+    display: block;
+  }
+  .insight-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    color: rgba(255,255,255,0.95);
+    margin-bottom: 0.75rem;
+  }
+  .insight-body {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.75;
+    font-weight: 300;
+  }
+
+  .insights-section .section-title { color: rgba(255,255,255,0.95); }
+  .insights-section .section-number { color: rgba(200,230,220,0.8); }
+  .insights-section .section-rule { background: rgba(255,255,255,0.12); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--cream);
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+
+  .footer-left {}
+  .footer-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--deep-brown);
+    margin-bottom: 0.35rem;
+  }
+  .footer-author {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-right {
+    text-align: right;
+  }
+  .footer-source {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .footer-source a {
+    color: var(--accent-teal);
+    text-decoration: none;
+  }
+  .footer-source a:hover { text-decoration: underline; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+  @keyframes scrollDrop {
+    0%, 100% { transform: scaleY(1); transform-origin: top; }
+    50% { transform: scaleY(0.6); transform-origin: bottom; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ── SCROLLBAR ── */
+  .county-list::-webkit-scrollbar { width: 4px; }
+  .county-list::-webkit-scrollbar-track { background: var(--sand); }
+  .county-list::-webkit-scrollbar-thumb { background: var(--taupe); border-radius: 2px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    nav, section, footer { padding-left: 2.5rem; padding-right: 2.5rem; }
+    .hero { padding-left: 2.5rem; padding-right: 2.5rem; }
+    .county-grid { grid-template-columns: 1fr; }
+    .stray-grid { grid-template-columns: 1fr; }
+    .insights-grid { grid-template-columns: repeat(2, 1fr); }
+    .numbers-grid { grid-template-columns: 1fr; }
+    .number-card { border-right: none; border-bottom: 1px solid var(--border); }
+    .number-card:last-child { border-bottom: none; }
+  }
+  @media (max-width: 768px) {
+    nav, section, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .hero { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .nav-links { display: none; }
+    .hero-meta { flex-wrap: wrap; gap: 1.5rem; }
+    .insights-grid { grid-template-columns: 1fr; }
+    .hero-author-tag { display: none; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .footer-right { text-align: left; }
+    .chart-canvas-wrap { height: 240px; }
+  }
+
+  /* tab numbers */
+  .tabular { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">台灣寵物統計</div>
+  <ul class="nav-links">
+    <li><a href="#overview">概覽</a></li>
+    <li><a href="#trend">趨勢</a></li>
+    <li><a href="#county">縣市分布</a></li>
+    <li><a href="#stray">流浪犬</a></li>
+    <li><a href="#insights">洞察</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-bg-circle hero-bg-circle-1"></div>
+  <div class="hero-bg-circle hero-bg-circle-2"></div>
+  <div class="hero-author-tag">宋承祐 製作</div>
+
+  <div class="hero-eyebrow">農業部 · 政府資料開放平台 · 2001–2024</div>
+  <h1 class="hero-title">台灣<em>寵物</em>登記<br>統計分析</h1>
+  <p class="hero-subtitle">
+    涵蓋民國 90 年至 113 年，橫跨全台 22 縣市的寵物犬貓登記數量與流浪犬隻資料，
+    見證台灣社會與人寵關係的深刻變遷。
+  </p>
+  <div class="hero-meta">
+    <div class="hero-stat">
+      <div class="hero-stat-number">367</div>
+      <div class="hero-stat-label">筆資料</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-number">16</div>
+      <div class="hero-stat-label">調查年份</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-number">22+</div>
+      <div class="hero-stat-label">縣市單位</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    向下探索
+  </div>
+</div>
+
+<!-- BIG NUMBERS -->
+<section class="big-numbers" id="overview">
+  <div class="section-header reveal">
+    <span class="section-number">01</span>
+    <h2 class="section-title">關鍵數字</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="numbers-grid">
+    <div class="number-card" data-icon="🐕" style="reveal reveal-delay-1">
+      <div class="number-label">登記犬隻（112年）</div>
+      <div class="number-value">148<span>萬頭</span></div>
+      <div class="number-desc">112年全台家犬登記總數為 1,480,637 頭，較110年增加約 24.6 萬頭，顯示養狗家庭持續成長。</div>
+      <div class="number-badge">家犬</div>
+    </div>
+    <div class="number-card" data-icon="🐈">
+      <div class="number-label">登記貓隻（112年）</div>
+      <div class="number-value">131<span>萬頭</span></div>
+      <div class="number-desc">112年全台家貓登記達 1,311,449 頭，十年間成長超過 5 倍，貓咪已成為台灣第二大寵物族群。</div>
+      <div class="number-badge amber">家貓</div>
+    </div>
+    <div class="number-card" data-icon="🐾">
+      <div class="number-label">流浪犬（113年）</div>
+      <div class="number-value">14.2<span>萬頭</span></div>
+      <div class="number-desc">113年統計流浪犬 141,584 頭，相較民國90年的17.9萬頭已顯著下降，反映多年收容與絕育政策成效。</div>
+      <div class="number-badge rose">流浪犬</div>
+    </div>
+  </div>
+</section>
+
+<!-- TREND CHART -->
+<section id="trend" style="background: var(--cream);">
+  <div class="section-header reveal">
+    <span class="section-number">02</span>
+    <h2 class="section-title">歷年趨勢</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="chart-container reveal">
+    <div class="chart-controls">
+      <button class="chart-btn active" onclick="showChart('both')" id="btn-both">犬貓合計</button>
+      <button class="chart-btn" onclick="showChart('dog')" id="btn-dog">僅家犬</button>
+      <button class="chart-btn" onclick="showChart('cat')" id="btn-cat">僅家貓</button>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="trendChart"></canvas>
+    </div>
+    <div class="chart-legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background: var(--accent-teal)"></div>
+        登記犬隻數量
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background: var(--accent-amber)"></div>
+        登記貓隻數量
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTY -->
+<section class="county-section" id="county">
+  <div class="section-header reveal">
+    <span class="section-number">03</span>
+    <h2 class="section-title">縣市分布</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="county-grid">
+    <div class="county-list reveal" id="countyList"></div>
+    <div class="county-detail reveal reveal-delay-2" id="countyDetail">
+      <div style="color: var(--text-muted); font-size: 0.9rem; padding: 2rem 0;">← 點選左側縣市查看詳情</div>
+    </div>
+  </div>
+</section>
+
+<!-- STRAY -->
+<section class="stray-section" id="stray">
+  <div class="section-header reveal">
+    <span class="section-number">04</span>
+    <h2 class="section-title">流浪犬隻趨勢</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="stray-grid">
+    <div class="stray-chart-wrap reveal">
+      <div class="stray-chart-title">歷年流浪犬數量（頭）</div>
+      <div class="stray-bars" id="strayBars"></div>
+    </div>
+    <div class="stray-insight reveal reveal-delay-2">
+      <h3 class="stray-insight-title">政策下的<br>數字變化</h3>
+      <p class="stray-insight-body">
+        民國90年，台灣流浪犬隻達到 17.9 萬頭的高峰。
+        隨後政府逐步推動「以領養代替購買」、TNR絕育計畫、
+        以及零撲殺政策（108年上路），流浪犬數量在106年後呈現
+        相對平穩但仍具挑戰的狀態。
+      </p>
+      <p class="stray-insight-body">
+        113年最新統計顯示流浪犬為 141,584 頭，
+        較90年高峰下降約 21%，但各縣市收容量仍面臨壓力。
+      </p>
+      <div class="stray-callout">
+        📌 注意：流浪犬數據並非每年調查，本資料僅包含有調查的年份（民國 90、98、104、107、109、111、113 年）。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="comparison-section" id="comparison">
+  <div class="section-header reveal">
+    <span class="section-number">05</span>
+    <h2 class="section-title">年份比較</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="year-selector reveal">
+    <label>比較年份</label>
+    <select class="year-select" id="yearSelect1" onchange="updateComparison()">
+      <option value="90">民國90年</option>
+      <option value="96">民國96年</option>
+      <option value="102">民國102年</option>
+      <option value="108">民國108年</option>
+      <option value="112" selected>民國112年</option>
+    </select>
+    <span style="color: var(--text-muted); font-size: 0.9rem;">vs</span>
+    <select class="year-select" id="yearSelect2" onchange="updateComparison()">
+      <option value="90" selected>民國90年</option>
+      <option value="96">民國96年</option>
+      <option value="102">民國102年</option>
+      <option value="108">民國108年</option>
+      <option value="112">民國112年</option>
+    </select>
+  </div>
+
+  <div class="comparison-bars reveal">
+    <div class="comp-bars-wrap">
+      <div class="comp-metric-title">🐕 登記犬隻數量比較</div>
+      <div id="compDogBars"></div>
+    </div>
+    <div class="comp-bars-wrap" style="margin-top: 1.5rem;">
+      <div class="comp-metric-title">🐈 登記貓隻數量比較</div>
+      <div id="compCatBars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="insights-section" id="insights">
+  <div class="section-header reveal">
+    <span class="section-number">06</span>
+    <h2 class="section-title">核心洞察</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="insights-grid">
+    <div class="insight-card reveal">
+      <span class="insight-icon">📈</span>
+      <div class="insight-title">貓咪登記量爆發式成長</div>
+      <div class="insight-body">民國92年僅約24.7萬頭家貓，至112年已達131.1萬頭，20年間成長超過 4.3 倍，遠超犬隻成長幅度，反映「貓化社會」趨勢。</div>
+    </div>
+    <div class="insight-card reveal reveal-delay-1">
+      <span class="insight-icon">🏙️</span>
+      <div class="insight-title">都會區主導寵物數量</div>
+      <div class="insight-body">新北市（犬21.4萬、貓28.1萬）、高雄市（犬23.1萬）與台中市（犬15.2萬）為登記數量最高前三縣市，都會人口密度直接影響寵物登記總量。</div>
+    </div>
+    <div class="insight-card reveal reveal-delay-2">
+      <span class="insight-icon">⚖️</span>
+      <div class="insight-title">貓狗比例趨向平衡</div>
+      <div class="insight-body">民國90年家貓數幾乎為零登記，112年全台貓狗登記比已達 1:1.13，部分縣市（如新北市）貓隻數量甚至超越犬隻，代表飼寵型態的結構性轉變。</div>
+    </div>
+    <div class="insight-card reveal">
+      <span class="insight-icon">📉</span>
+      <div class="insight-title">流浪犬長期緩降</div>
+      <div class="insight-body">90年至113年，流浪犬數從17.9萬降至14.2萬，降幅約21%。零撲殺政策雖提升動物福利，但各縣市收容壓力仍需長期關注。</div>
+    </div>
+    <div class="insight-card reveal reveal-delay-1">
+      <span class="insight-icon">🌊</span>
+      <div class="insight-title">犬隻登記呈現波動</div>
+      <div class="insight-body">家犬登記數在90年（179萬）至112年（148萬）間並非線性下降，期間多次反彈，顯示犬隻市場受外部因素（節慶、政策、經濟）影響較大。</div>
+    </div>
+    <div class="insight-card reveal reveal-delay-2">
+      <span class="insight-icon">🏝️</span>
+      <div class="insight-title">離島縣市特殊樣貌</div>
+      <div class="insight-body">連江縣（犬253、貓463頭）、澎湖縣（犬5,327頭）等離島縣市數量極少，但貓狗比例各具特色，反映島嶼生活型態差異。</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <div class="footer-title">台灣寵物登記統計分析</div>
+    <div class="footer-author">作者：宋承祐　｜　資料視覺化報告</div>
+  </div>
+  <div class="footer-right">
+    <div class="footer-source">
+      資料來源：農業部，政府資料開放平台<br>
+      <a href="https://data.gov.tw/dataset/41771" target="_blank">https://data.gov.tw/dataset/41771</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── DATA ──
+const trendData = {
+  labels: ['民90','民92','民94','民96','民98','民100','民102','民104','民106','民108','民110','民112'],
+  dog:    [1790180,1352790,1146489,1339469,1238603,1247930,1741602,1714238,1777252,1537441,1235218,1480637],
+  cat:    [0,247565,221231,285273,311239,302845,578993,567939,733207,763771,870808,1311449]
+};
+
+const countyData112 = [
+  {name:'新北市',dog:213551,cat:280986},
+  {name:'高雄市',dog:231286,cat:161534},
+  {name:'台中市',dog:152469,cat:123883},
+  {name:'桃園市',dog:150174,cat:116175},
+  {name:'台北市',dog:118739,cat:157155},
+  {name:'台南市',dog:113356,cat:95747},
+  {name:'彰化縣',dog:73055,cat:55720},
+  {name:'屏東縣',dog:67967,cat:29201},
+  {name:'南投縣',dog:47789,cat:27425},
+  {name:'雲林縣',dog:44872,cat:31443},
+  {name:'苗栗縣',dog:46075,cat:36860},
+  {name:'嘉義縣',dog:38581,cat:20354},
+  {name:'新竹縣',dog:43730,cat:46923},
+  {name:'宜蘭縣',dog:20874,cat:26597},
+  {name:'花蓮縣',dog:26973,cat:27147},
+  {name:'台東縣',dog:23974,cat:20382},
+  {name:'新竹市',dog:25108,cat:21217},
+  {name:'嘉義市',dog:15524,cat:10957},
+  {name:'基隆市',dog:15279,cat:11957},
+  {name:'台東縣',dog:23974,cat:20382},
+  {name:'澎湖縣',dog:5327,cat:5436},
+  {name:'金門縣',dog:5681,cat:3887},
+  {name:'連江縣',dog:253,cat:463}
+].filter((v,i,a)=>a.findIndex(t=>t.name===v.name)===i);
+
+const strayData = [
+  {year:'民90',count:179457},
+  {year:'民98',count:84891},
+  {year:'民104',count:128472},
+  {year:'民107',count:146774},
+  {year:'民109',count:155867},
+  {year:'民111',count:158696},
+  {year:'民113',count:141584}
+];
+
+const yearlyTotals = {
+  90:  {dog:1790180,cat:0},
+  96:  {dog:1339469,cat:285273},
+  102: {dog:1741602,cat:578993},
+  108: {dog:1537441,cat:763771},
+  112: {dog:1480637,cat:1311449}
+};
+
+// ── CHART ──
+let trendChart;
+const cssVar = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+function buildChart() {
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: trendData.labels,
+      datasets: [
+        {
+          label: '登記犬隻',
+          data: trendData.dog,
+          borderColor: '#2d7d6f',
+          backgroundColor: 'rgba(45,125,111,0.08)',
+          pointBackgroundColor: '#2d7d6f',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2.5
+        },
+        {
+          label: '登記貓隻',
+          data: trendData.cat,
+          borderColor: '#c17a3a',
+          backgroundColor: 'rgba(193,122,58,0.07)',
+          pointBackgroundColor: '#c17a3a',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2.5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#2a1f14',
+          titleColor: '#faf7f2',
+          bodyColor: 'rgba(250,247,242,0.7)',
+          padding: 14,
+          cornerRadius: 4,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} 頭`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          ticks: { color: '#9b8070', font: { size: 11 } }
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          ticks: {
+            color: '#9b8070',
+            font: { size: 11 },
+            callback: v => (v/10000).toFixed(0) + '萬'
+          }
+        }
+      }
+    }
+  });
+}
+
+function showChart(type) {
+  document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + type).classList.add('active');
+  trendChart.data.datasets[0].hidden = (type === 'cat');
+  trendChart.data.datasets[1].hidden = (type === 'dog');
+  trendChart.update();
+}
+
+// ── COUNTY LIST ──
+function buildCountyList() {
+  const sorted = [...countyData112].sort((a, b) => (b.dog + b.cat) - (a.dog + a.cat));
+  const maxTotal = sorted[0].dog + sorted[0].cat;
+  const list = document.getElementById('countyList');
+
+  sorted.forEach((c, i) => {
+    const total = c.dog + c.cat;
+    const pct = (total / maxTotal * 100).toFixed(1);
+    const div = document.createElement('div');
+    div.className = 'county-item';
+    div.innerHTML = `
+      <span class="county-item-name">${c.name}</span>
+      <div class="county-item-bar">
+        <div class="county-item-bar-fill" style="width:${pct}%"></div>
+      </div>
+      <span class="county-item-num">${(total/10000).toFixed(1)}萬</span>
+    `;
+    div.onclick = () => selectCounty(c, div);
+    list.appendChild(div);
+  });
+}
+
+function selectCounty(c, el) {
+  document.querySelectorAll('.county-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const total = c.dog + c.cat;
+  const ratio = c.dog > 0 ? (c.cat / c.dog * 100).toFixed(1) : 0;
+  const maxDog = Math.max(...countyData112.map(x => x.dog));
+  const maxCat = Math.max(...countyData112.map(x => x.cat));
+
+  document.getElementById('countyDetail').innerHTML = `
+    <div class="county-detail-name">${c.name}</div>
+    <div class="county-detail-year">民國 112 年登記資料</div>
+    <div class="county-metrics">
+      <div class="county-metric">
+        <div class="county-metric-header">
+          <span class="county-metric-label">🐕 登記犬隻</span>
+          <span class="county-metric-value">${c.dog.toLocaleString()}</span>
+        </div>
+        <div class="county-metric-track">
+          <div class="county-metric-fill fill-dog" style="width:${(c.dog/maxDog*100).toFixed(1)}%"></div>
+        </div>
+      </div>
+      <div class="county-metric">
+        <div class="county-metric-header">
+          <span class="county-metric-label">🐈 登記貓隻</span>
+          <span class="county-metric-value">${c.cat.toLocaleString()}</span>
+        </div>
+        <div class="county-metric-track">
+          <div class="county-metric-fill fill-cat" style="width:${(c.cat/maxCat*100).toFixed(1)}%"></div>
+        </div>
+      </div>
+      <div class="county-metric">
+        <div class="county-metric-header">
+          <span class="county-metric-label">📊 犬貓合計</span>
+          <span class="county-metric-value">${total.toLocaleString()}</span>
+        </div>
+        <div class="county-metric-track">
+          <div class="county-metric-fill fill-ratio" style="width:${(total/(maxDog+maxCat)*100).toFixed(1)}%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="county-ratio-label">
+      每100隻犬對應 <strong>${ratio}</strong> 隻貓　｜　貓占比 <strong>${(c.cat/total*100).toFixed(1)}%</strong>
+    </div>
+  `;
+}
+
+// ── STRAY BARS ──
+function buildStrayBars() {
+  const max = Math.max(...strayData.map(d => d.count));
+  const container = document.getElementById('strayBars');
+  strayData.forEach(d => {
+    const pct = (d.count / max * 100).toFixed(1);
+    container.innerHTML += `
+      <div class="stray-bar-row">
+        <div class="stray-bar-year">${d.year}</div>
+        <div class="stray-bar-track">
+          <div class="stray-bar-fill" style="width:0%" data-target="${pct}">
+            <span class="stray-bar-label">${d.count.toLocaleString()}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function animateStrayBars() {
+  document.querySelectorAll('.stray-bar-fill').forEach(el => {
+    el.style.width = el.dataset.target + '%';
+  });
+}
+
+// ── COMPARISON ──
+function updateComparison() {
+  const y1 = document.getElementById('yearSelect1').value;
+  const y2 = document.getElementById('yearSelect2').value;
+  const d1 = yearlyTotals[y1];
+  const d2 = yearlyTotals[y2];
+  const maxDog = Math.max(d1.dog, d2.dog);
+  const maxCat = Math.max(d1.cat, d2.cat);
+
+  document.getElementById('compDogBars').innerHTML = `
+    <div class="comp-row">
+      <div class="comp-year-label">民${y1}</div>
+      <div class="comp-bar-track"><div class="comp-bar-fill bar-dog" style="width:${(d1.dog/maxDog*100).toFixed(1)}%">
+        <span class="comp-bar-text">${(d1.dog/10000).toFixed(1)}萬</span>
+      </div></div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-year-label">民${y2}</div>
+      <div class="comp-bar-track"><div class="comp-bar-fill bar-dog" style="width:${(d2.dog/maxDog*100).toFixed(1)}%">
+        <span class="comp-bar-text">${(d2.dog/10000).toFixed(1)}萬</span>
+      </div></div>
+    </div>
+  `;
+  document.getElementById('compCatBars').innerHTML = `
+    <div class="comp-row">
+      <div class="comp-year-label">民${y1}</div>
+      <div class="comp-bar-track"><div class="comp-bar-fill bar-cat" style="width:${maxCat>0?(d1.cat/maxCat*100).toFixed(1):0}%">
+        <span class="comp-bar-text">${(d1.cat/10000).toFixed(1)}萬</span>
+      </div></div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-year-label">民${y2}</div>
+      <div class="comp-bar-track"><div class="comp-bar-fill bar-cat" style="width:${maxCat>0?(d2.cat/maxCat*100).toFixed(1):0}%">
+        <span class="comp-bar-text">${(d2.cat/10000).toFixed(1)}萬</span>
+      </div></div>
+    </div>
+  `;
+}
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── REVEAL OBSERVER ──
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      if (entry.target.closest('#stray')) animateStrayBars();
+    }
+  });
+}, { threshold: 0.12 });
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  buildChart();
+  buildCountyList();
+  buildStrayBars();
+  updateComparison();
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  // also observe number cards
+  document.querySelectorAll('.number-card').forEach(el => {
+    el.classList.add('reveal');
+    revealObserver.observe(el);
+  });
+});
+</script>
+</body>
+</html>
